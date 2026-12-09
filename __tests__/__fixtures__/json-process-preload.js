@@ -58,13 +58,16 @@ if (scenario && scenario.startsWith('resolution-')) {
       return this.preserveRequestOrder ? this.pkgs.map(() => []) : {}
     }
 
-    if (scenario === 'findings') {
+    if (scenario === 'findings' || scenario === 'findings-active-handle') {
+      const keepAlive = scenario === 'findings-active-handle'
+      if (keepAlive) setInterval(() => {}, 1000)
+      const message = 'Install script detected'
       const result = [
         {
           scripts: {
             marshall: 'scripts',
             categoryId: 'SupplyChainSecurity',
-            warnings: [{ message: 'Install script detected' }],
+            warnings: [{ message: keepAlive ? message.repeat(16384) : message }],
             errors: []
           }
         }

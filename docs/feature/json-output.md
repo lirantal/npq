@@ -170,9 +170,10 @@ authentication material, request headers, and unsanitized URLs.
 | `findings` |       `1` | Audit completed with one or more warning or error findings and no failures. |
 | `failed`   |       `2` | Audit could not complete reliably and reports operational failures.         |
 
-On `SIGINT`, npq writes one complete `INTERRUPTED` report and waits for stdout
-to drain before exiting `2`. This guarantee also applies when stdout is a
-pipe.
+After the audit completes, npq waits for the JSON report to flush to stdout
+before exiting with the report's status code. If `SIGINT` interrupts the audit,
+npq flushes an `INTERRUPTED` report before exiting `2`. Both behaviors apply
+when stdout is a pipe.
 
 Use the exit status directly in CI. This pattern prints the JSON report while
 preserving npq's original exit status exactly:
