@@ -143,6 +143,8 @@ if (cliArgs && cliArgs.json) {
       return { install: true }
     })
     .then((status) => {
+      if (status?.install === false) return CliParser.exitAfterOutput(0)
+
       if (
         status &&
         Object.prototype.hasOwnProperty.call(status, 'install') &&

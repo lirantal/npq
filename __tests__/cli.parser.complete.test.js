@@ -111,6 +111,37 @@ describe('CliParser', () => {
     })
   })
 
+  describe('exitAfterOutput', () => {
+    test.each([
+      ['stdout', 'stderr'],
+      ['stderr', 'stdout']
+    ])('waits for %s and %s before exiting', async (first, second) => {
+      const writes = {
+        stdout: jest.spyOn(process.stdout, 'write').mockReturnValue(true),
+        stderr: jest.spyOn(process.stderr, 'write').mockReturnValue(true)
+      }
+
+      try {
+        const exiting = CliParser.exitAfterOutput(0)
+        expect(writes.stdout).toHaveBeenCalledWith('', expect.any(Function))
+        expect(writes.stderr).toHaveBeenCalledWith('', expect.any(Function))
+
+        const [, finishFirst] = writes[first].mock.calls[0]
+        finishFirst()
+        await new Promise(setImmediate)
+        expect(process.exit).not.toHaveBeenCalled()
+
+        const [, finishSecond] = writes[second].mock.calls[0]
+        finishSecond()
+        await exiting
+        expect(process.exit).toHaveBeenCalledWith(0)
+      } finally {
+        writes.stdout.mockRestore()
+        writes.stderr.mockRestore()
+      }
+    })
+  })
+
   describe('isInstallSubcommand', () => {
     test('returns true for install aliases', () => {
       expect(CliParser.isInstallSubcommand('install')).toBe(true)
