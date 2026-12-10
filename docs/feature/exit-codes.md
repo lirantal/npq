@@ -52,7 +52,7 @@ This lets CI and scripts treat `npq pkg@version` or `npq install foo --dry-run` 
 | User proceeds and package manager runs                    | Same integer as the child’s exit status (`0` on success, `1` if e.g. `npm` fails, etc.)        |
 | Unauthorized non-TTY findings (`NON_INTERACTIVE_INSTALL`) | `1`; package manager is not invoked                                                            |
 | Authorized warning-only non-TTY install                   | Package manager exit code                                                                      |
-| User declines install (`n` / `no`) or does not proceed    | Process usually ends with **`0`** (package manager is not run; `process.exitCode` is not set). |
+| User declines install (`n`, `no`, or default Enter)       | `0` after flushing output and skipping the package manager                                     |
 
 Marshall findings on the install path do **not** force a dedicated npq exit code; they only affect prompts and messaging before the optional install.
 Error findings do not receive a non-interactive bypass: they still fail closed
@@ -91,6 +91,7 @@ There is no `failFast` `-1` exit on npq-hero for old Node; the design is to fall
 | User proceeds; package manager runs                       | Child exit code (`process.exitCode` set from the promise)       |
 | Unauthorized non-TTY findings (`NON_INTERACTIVE_INSTALL`) | `1` and no passthrough                                          |
 | Authorized warning-only non-TTY install                   | Child exit code (`process.exitCode` set from the promise)       |
+| User declines install (`n`, `no`, or default Enter)       | `0` after flushing output and skipping the package manager      |
 | User aborts prompt                                        | `CliParser.exit` with `1` (or `error.exitCode` on `USER_ABORT`) |
 | Uncaught error in chain                                   | Same mapping as `npq` (`-1` / `1` / numeric `error.code`)       |
 

@@ -38,6 +38,11 @@ if (scenario && scenario.startsWith('resolution-')) {
   Marshalls.collectMarshalls = async () => [path.join(__dirname, 'json-debug.marshall.js')]
   PackageRepoUtils.prototype.getPackageInfo = async () => ({})
 } else if (scenario) {
+  if (scenario === 'decline-active-handle') {
+    // Keep the real readline prompt while using pipes instead of a platform-specific PTY.
+    require('../../lib/helpers/cliSupportHandler').isInteractiveTerminal = () => true
+  }
+
   Marshall.prototype.process = async function processJsonFixture() {
     if (scenario === 'reject-before-audit') process.stderr.write('UNEXPECTED_AUDIT\n')
 
@@ -76,7 +81,8 @@ if (scenario && scenario.startsWith('resolution-')) {
       return this.preserveRequestOrder ? this.pkgs.map(() => result) : packageResults
     }
 
-    if (scenario === 'errors') {
+    if (scenario === 'errors' || scenario === 'decline-active-handle') {
+      if (scenario === 'decline-active-handle') setInterval(() => {}, 1000)
       const result = [
         {
           scripts: {

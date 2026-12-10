@@ -115,6 +115,30 @@ const unsupportedSpecs = [
   'named@github:user/repo'
 ]
 
+describe.each([
+  ['npq', npqBinary, 'install'],
+  ['npq-hero', heroBinary, 'add']
+])('%s interactive install decline', (_name, binary, command) => {
+  test.each([
+    ['N', 'N\n'],
+    ['default Enter', '\n']
+  ])('exits after %s despite an active audit handle', (_answer, input) => {
+    const result = spawnSync(process.execPath, [binary, command, 'express'], {
+      cwd: fixtureDirectory,
+      env: childEnvironment(null, 'decline-active-handle'),
+      encoding: 'utf8',
+      input,
+      timeout: 3000
+    })
+
+    expect(result.stdout).toContain('Install script detected')
+    expect(result.stdout).toContain('Continue install ? (y/N)')
+    expect(result.error).toBeUndefined()
+    expect(result.status).toBe(0)
+    expect(packageManagerRan()).toBe(false)
+  })
+})
+
 describe.each([npqBinary, heroBinary])('%s unsupported package inputs', (binary) => {
   function expectRejected(result) {
     expect(result.error).toBeUndefined()
