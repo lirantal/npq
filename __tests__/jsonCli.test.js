@@ -13,7 +13,7 @@ function createProcessTarget() {
 }
 
 describe('runJsonCli', () => {
-  test('writes one report, assigns its exit code, and removes the SIGINT listener', async () => {
+  test('writes one report and exits with its status after stdout drains', async () => {
     const write = jest.fn()
     const output = createJsonOutput(write)
     const processTarget = createProcessTarget()
@@ -29,9 +29,14 @@ describe('runJsonCli', () => {
     ).resolves.toBe(report)
 
     expect(write).toHaveBeenCalledTimes(1)
-    expect(write).toHaveBeenCalledWith(`${JSON.stringify(report)}\n`)
+    expect(write).toHaveBeenCalledWith(`${JSON.stringify(report)}\n`, expect.any(Function))
     expect(processTarget.exitCode).toBe(7)
     expect(processTarget.listenerCount('SIGINT')).toBe(0)
+    expect(processTarget.exit).not.toHaveBeenCalled()
+
+    const [, onWritten] = write.mock.calls[0]
+    onWritten()
+    expect(processTarget.exit).toHaveBeenCalledWith(7)
   })
 
   test('maps a rejected injected audit to a safe internal failure', async () => {
@@ -58,6 +63,10 @@ describe('runJsonCli', () => {
     expect(write.mock.calls[0][0]).not.toContain('/secret/path')
     expect(processTarget.exitCode).toBe(2)
     expect(processTarget.listenerCount('SIGINT')).toBe(0)
+
+    const [, onWritten] = write.mock.calls[0]
+    onWritten(new Error('stdout write failed'))
+    expect(processTarget.exit).not.toHaveBeenCalled()
   })
 
   test('writes interruption once and does not let later audit completion overwrite it', async () => {

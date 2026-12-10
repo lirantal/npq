@@ -144,6 +144,18 @@ describe('shipped npq JSON process contract', () => {
     expect(report.packages[0].requested).toBe('@scope/example@1.0.0')
   })
 
+  test('drains a large piped findings report and exits despite an active handle', () => {
+    writeProject({ name: 'findings-project' })
+
+    const result = runJson(['install', 'express', '--dry-run', '--json'], {
+      scenario: 'findings-active-handle'
+    })
+    const report = expectJsonDocument(result, 1)
+
+    expect(report.status).toBe('findings')
+    expect(report.packages[0].findings[0].message).toBe('Install script detected'.repeat(16384))
+  })
+
   test('writes a safe operational failure with exit two', () => {
     writeProject({ name: 'failure-project' })
 
