@@ -150,7 +150,8 @@ if (cliArgs && cliArgs.json) {
         Object.prototype.hasOwnProperty.call(status, 'install') &&
         status.install === true
       ) {
-        return pkgMgr.process(PACKAGE_MANAGER_TOOL)
+        // npq-hero has no flags of its own, so forward every argument unchanged
+        return pkgMgr.process(PACKAGE_MANAGER_TOOL, { stripNpqOptions: false })
       }
     })
     .then((exitCode) => {
