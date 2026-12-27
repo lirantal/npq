@@ -139,6 +139,19 @@ test('package manager filters the --pkgMgr alias before spawning', async () => {
   })
 })
 
+test('package manager forwards npq-named flags unchanged when npq options are not stripped', async () => {
+  childProcess.spawn.mockImplementation(() => createMockChild(0))
+  const args = ['publish', '--dry-run', '--pkgMgr', '--allow-non-interactive-install']
+  process.argv = ['node', 'npq-hero', ...args]
+
+  await packageManager.process('npm', { stripNpqOptions: false })
+
+  expect(childProcess.spawn).toHaveBeenCalledWith('npm', args, {
+    stdio: 'inherit',
+    shell: false
+  })
+})
+
 test('package manager strips npq non-interactive install authorization before spawning', async () => {
   childProcess.spawn.mockImplementation(() => createMockChild(0))
   process.argv = ['node', 'script name', 'install', 'express', '--allow-non-interactive-install']

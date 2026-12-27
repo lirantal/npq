@@ -118,7 +118,9 @@ describe('npq-hero routing', () => {
       })
     )
     expect(reportResults).toHaveBeenCalled()
-    expect(packageManager.process).toHaveBeenCalled()
+    expect(packageManager.process).toHaveBeenCalledWith(process.env.NPQ_PKG_MGR, {
+      stripNpqOptions: false
+    })
     expect(runJsonCli).not.toHaveBeenCalled()
     expect(Spinner).not.toHaveBeenCalled()
     expect(cliPrompt.prompt).not.toHaveBeenCalled()
@@ -137,7 +139,9 @@ describe('npq-hero routing', () => {
     await new Promise(setImmediate)
 
     expect(runJsonCli).not.toHaveBeenCalled()
-    expect(packageManager.process).toHaveBeenCalled()
+    expect(packageManager.process).toHaveBeenCalledWith(process.env.NPQ_PKG_MGR, {
+      stripNpqOptions: false
+    })
   })
 
   test('sanitizes a marked agent-install parser failure', () => {
